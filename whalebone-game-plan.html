@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Whalebone — Game Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg:#F8F8F6; --white:#FFFFFF; --ink:#111111; --ink-mid:#444444; --ink-light:#999999;
+  --rule:#E4E4E0; --rule-dark:#C8C8C4;
+  --navy:#1A2B4A; --red:#CC2B2B; --red-pale:rgba(204,43,43,0.07);
+  --green:#1A6B3C; --green-pale:rgba(26,107,60,0.08);
+  --amber:#96540A; --amber-pale:rgba(150,84,10,0.08);
+  --blue:#1A3F7A; --blue-pale:rgba(26,63,122,0.07);
+  --par3-accent:#1A3F7A; --par4-accent:#1A5C35;
+}
+html { background:var(--bg); }
+body { background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif; font-size:13px; min-height:100vh; padding-bottom:40px; }
+
+/* HEADER */
+.header { background:var(--navy); padding:0; }
+.header-top { padding:18px 16px 12px; }
+.h-eyebrow { font-size:8px; font-weight:700; letter-spacing:0.22em; text-transform:uppercase; color:rgba(255,255,255,0.45); margin-bottom:4px; }
+.h-title { font-family:'Bebas Neue',sans-serif; font-size:36px; letter-spacing:0.04em; color:#fff; line-height:1; margin-bottom:2px; }
+.h-sub { font-size:10px; color:rgba(255,255,255,0.5); font-weight:500; }
+.triple-track { display:flex; flex-direction:column; gap:2.5px; padding:10px 0; }
+.track { height:2px; }
+.track:nth-child(1) { background:var(--red); }
+.track:nth-child(2) { background:rgba(255,255,255,0.3); }
+.track:nth-child(3) { background:var(--red); }
+.h-stats { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid rgba(255,255,255,0.1); }
+.hst { padding:9px 0; text-align:center; border-right:1px solid rgba(255,255,255,0.1); }
+.hst:last-child { border-right:none; }
+.hst-val { font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:0.04em; line-height:1; color:#fff; }
+.hst-label { font-size:8px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-top:2px; }
+
+/* NINE HEADERS */
+.nine-header { background:var(--ink); padding:9px 16px; display:flex; justify-content:space-between; align-items:center; }
+.nine-title { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:0.08em; color:#fff; }
+.nine-total { font-size:10px; color:rgba(255,255,255,0.5); font-weight:600; letter-spacing:0.06em; }
+
+/* HOLE CARD */
+.hole-card { background:var(--white); border-bottom:1px solid var(--rule); }
+.hole-header { display:flex; align-items:stretch; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; }
+.hole-num-block { display:flex; flex-direction:column; align-items:center; justify-content:center; width:52px; flex-shrink:0; padding:12px 0; }
+.hole-num { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:0.02em; line-height:1; color:#fff; }
+.hole-par-badge { font-size:8px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.7); margin-top:2px; }
+.hole-info { flex:1; padding:10px 12px; }
+.hole-top-row { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.hole-yards { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:0.02em; color:var(--ink); line-height:1; }
+.hole-yards-label { font-size:9px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-light); }
+.hole-target { font-size:11px; font-weight:700; color:var(--ink); }
+.hole-feature { font-size:10px; color:var(--ink-light); margin-top:2px; line-height:1.4; }
+.hole-right { display:flex; flex-direction:column; align-items:flex-end; justify-content:center; padding:10px 14px 10px 0; gap:4px; flex-shrink:0; }
+.chevron { font-size:16px; color:var(--ink-light); transition:transform 0.15s; }
+.hole-card.open .chevron { transform:rotate(180deg); }
+
+/* SHOT PLAN */
+.shot-plan { display:none; border-top:1px solid var(--rule); }
+.hole-card.open .shot-plan { display:block; }
+.shot-plan-inner { border-left:3px solid currentColor; margin:0 16px; padding:12px 0 12px 14px; }
+.shot { display:flex; gap:10px; margin-bottom:10px; align-items:flex-start; }
+.shot:last-child { margin-bottom:0; }
+.shot-num { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; font-family:'Bebas Neue',sans-serif; letter-spacing:0.04em; flex-shrink:0; margin-top:1px; }
+.shot-content { flex:1; }
+.shot-club { font-size:12px; font-weight:700; color:var(--ink); line-height:1.2; }
+.shot-detail { font-size:11px; color:var(--ink-mid); line-height:1.5; margin-top:2px; }
+.shot-detail strong { color:var(--ink); font-weight:600; }
+.bogey-target { display:inline-block; margin-top:10px; background:var(--bg); border:1px solid var(--rule); border-radius:3px; padding:4px 10px; font-size:9px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-light); }
+
+/* SIGNATURE */
+.signature-badge { display:inline-block; font-size:8px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; padding:2px 6px; border-radius:3px; }
+
+/* SCORECARD GRID */
+.scorecard-wrap { padding:14px 16px; }
+.scorecard-label { font-size:8px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-light); margin-bottom:10px; }
+.scorecard-grid { background:var(--white); border-radius:6px; overflow:hidden; border:1px solid var(--rule); }
+.sc-row { display:grid; grid-template-columns:36px 28px 42px 1fr; font-size:11px; border-bottom:1px solid var(--rule); }
+.sc-row:last-child { border-bottom:none; }
+.sc-row.header { background:var(--ink); font-size:8px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; }
+.sc-cell { padding:7px 6px; display:flex; align-items:center; border-right:1px solid var(--rule); }
+.sc-cell:last-child { border-right:none; }
+.sc-row.header .sc-cell { color:rgba(255,255,255,0.6); }
+.sc-hole { font-family:'Bebas Neue',sans-serif; font-size:14px; }
+.sc-par { font-weight:600; }
+.sc-yards { font-family:'Bebas Neue',sans-serif; font-size:13px; color:var(--ink-light); }
+
+/* TIPS */
+.tips-wrap { padding:14px 16px 0; }
+.tips-label { font-size:8px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-light); margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--rule); }
+.tip { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--rule); }
+.tip:last-child { border-bottom:none; }
+.tip-ico { font-size:13px; flex-shrink:0; margin-top:1px; }
+.tip-txt { font-size:11px; color:var(--ink-mid); line-height:1.55; }
+.tip-txt strong { color:var(--ink); font-weight:600; }
+
+.footer { text-align:center; padding:14px; font-size:8px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-light); margin-top:14px; border-top:1px solid var(--rule); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="h-eyebrow">Matt's Game Plan · First Round Back</div>
+    <div class="h-title">WHALEBONE<br>GOLF CLUB</div>
+    <div class="h-sub">Par 64 · 4,293 yards · Jul 2026 · Tap each hole for shot plan</div>
+  </div>
+  <div class="triple-track">
+    <div class="track"></div>
+    <div class="track"></div>
+    <div class="track"></div>
+  </div>
+  <div class="h-stats">
+    <div class="hst"><div class="hst-val">64</div><div class="hst-label">Par</div></div>
+    <div class="hst"><div class="hst-val">8</div><div class="hst-label">Par 3s</div></div>
+    <div class="hst"><div class="hst-val">10</div><div class="hst-label">Par 4s</div></div>
+    <div class="hst"><div class="hst-val">~90</div><div class="hst-label">Target</div></div>
+  </div>
+</div>
+
+<div id="holes"></div>
+
+<div class="scorecard-wrap">
+  <div class="scorecard-label">Full Scorecard</div>
+  <div class="scorecard-grid" id="scorecard"></div>
+</div>
+
+<div class="tips-wrap">
+  <div class="tips-label">First Round Reminders</div>
+  <div class="tip"><div class="tip-ico">🎯</div><div class="tip-txt"><strong>Aim for bogey, celebrate par.</strong> Bogey golf today = ~90. That's a brilliant first round. Don't chase pars, chase the middle of greens.</div></div>
+  <div class="tip"><div class="tip-ico">✅</div><div class="tip-txt"><strong>2.5 knuckles before every tee shot and approach.</strong> Check it. Everything comes from here.</div></div>
+  <div class="tip"><div class="tip-ico">⛳</div><div class="tip-txt"><strong>Putting:</strong> From outside 3m — lag it close, don't try to hole it. Two putts from distance is a great result.</div></div>
+  <div class="tip"><div class="tip-ico">⚠️</div><div class="tip-txt"><strong>Gap at 110–141 yds:</strong> No clean club. Lay up to 141 yds when you can. Smooth 8 iron otherwise.</div></div>
+  <div class="tip"><div class="tip-ico">🏌️</div><div class="tip-txt"><strong>Driver:</strong> Forearms rotate left, 70% effort, aim right of centre. Only use on open tee shots.</div></div>
+  <div class="tip"><div class="tip-ico">📊</div><div class="tip-txt"><strong>Track after each hole:</strong> Tee club used, approach club, how far from pin, number of putts. Send it over at the end.</div></div>
+</div>
+
+<div class="footer">Whalebone Golf Club · Jul 2026 · Based on SwingSync S3–S6 data</div>
+
+<script>
+var holes = [
+  {
+    num:1, par:3, yards:149,
+    feature:'Into the wind. Avoid front right bunker and back of green.',
+    teeShot:{ club:'7 IRON', yards:156, cue:'Into the wind — club up to 7 iron. Middle of the green. Avoid front right bunker.' },
+    note:'Wind hole. One club more than you think. Land middle, short of the bunker.',
+    target:'Bogey target — on green in 1, two putts'
+  },
+  {
+    num:2, par:4, yards:275,
+    feature:'Dogleg right. Favour the left bank to roll onto the green.',
+    teeShot:{ club:'DRIVER', yards:220, cue:'Dogleg right — aim left side of fairway to open the hole up. Don\'t chase the corner.' },
+    approach:{ club:'SW / PW', yards:'55–80 yds', cue:'Short pitch in. Smooth SW or three-quarter PW. Middle of green.' },
+    note:'Driveable in theory at 275 but dogleg means a sensible drive then simple pitch is the play.',
+    target:'Par target — drive to 50–80 yds out, pitch on, two putts'
+  },
+  {
+    num:3, par:4, yards:322,
+    feature:'Classic risk-reward hole. Accuracy off the tee.',
+    teeShot:{ club:'DRIVER', yards:220, cue:'Accuracy over power. Centre of fairway. 100 yards left in.' },
+    approach:{ club:'PW', yards:'~102 yds', cue:'Full PW from 100 yards. Middle of green — no hero shots.' },
+    note:'At 322 yards this is a genuine three-shot opportunity. Drive to 100 yards, simple PW approach.',
+    target:'Bogey target — fairway, 100 yds, PW to green, two putts'
+  },
+  {
+    num:4, par:3, yards:156,
+    feature:'Mid-length par 3 requiring precise club selection.',
+    teeShot:{ club:'7 IRON', yards:156, cue:'Your 7 iron is bang on this distance. Middle of the green. No flag hunting.' },
+    note:'Perfect 7 iron distance. This is one of the holes where your data says you\'re carrying exactly the right club.',
+    target:'Bogey target — green in 1, two putts'
+  },
+  {
+    num:5, par:3, yards:111,
+    feature:'Shortest par 3. Soft touch to a well-guarded green.',
+    teeShot:{ club:'PW', yards:'~110 yds', cue:'Smooth full PW. 110 yards is right in PW range. Take dead aim — this is a short hole.' },
+    note:'Great chance for a par or better. Don\'t overswing — smooth controlled PW. This is a scoring hole.',
+    target:'Par target — PW to green, two putts'
+  },
+  {
+    num:6, par:4, yards:269,
+    feature:'Shorter par 4. Strategic placement sets up the approach.',
+    teeShot:{ club:'4 HYBRID', yards:181, cue:'Take hybrid off the tee. 181 yards leaves 88 yards in — easy SW approach.' },
+    approach:{ club:'SW', yards:'~88 yds', cue:'Smooth full SW from 88 yards. Middle of green.' },
+    note:'Only 269 yards. Hybrid off the tee is safer than driver and leaves a very manageable SW approach.',
+    target:'Par target — hybrid, SW approach to green, two putts'
+  },
+  {
+    num:7, par:4, yards:291,
+    feature:'Dogleg par 4. Navigate the fairway slopes safely.',
+    teeShot:{ club:'DRIVER', yards:220, cue:'Dogleg — aim at the corner or short of it. 70% effort, middle of fairway.' },
+    approach:{ club:'SW / PW', yards:'~70 yds', cue:'Short approach. Smooth SW or easy PW. Land on front of green and let it run.' },
+    note:'291 yards with a dogleg. Drive sensibly to the corner, short iron approach. Don\'t be greedy around the corner.',
+    target:'Bogey target — fairway, short iron to green, two putts'
+  },
+  {
+    num:8, par:3, yards:115,
+    feature:'Short par 3. Crisp iron to avoid surrounding trouble.',
+    teeShot:{ club:'PW', yards:'~110 yds', cue:'Full PW. 115 yards is just over PW range — consider easy 9 iron at 70%. Middle of green.' },
+    note:'Sits between PW (110) and 9 iron (141). Smooth full PW is the call — swing at 80% and land it in the middle.',
+    target:'Par target — PW/9 iron to green, two putts'
+  },
+  {
+    num:9, par:4, yards:359,
+    feature:'Longest hole on the front 9. Accuracy over length.',
+    teeShot:{ club:'DRIVER', yards:220, cue:'Best drive of the front nine needed here. 139 yards left in after a good drive. Stay in fairway.' },
+    approach:{ club:'9 IRON', yards:'~139 yds', cue:'9 iron approach from 139 yards. Your most reliable club. Middle of green — no flag chasing on 359 yards.' },
+    note:'The longest hole. Three shot strategy — driver to ~220, then 9 iron to green. Do not try to reach in two from trouble.',
+    target:'Bogey target — driver, 9 iron to green, two putts'
+  },
+  {
+    num:10, par:3, yards:124,
+    feature:'Deceptive par 3 to start the back 9. Distance control is key.',
+    teeShot:{ club:'PW / 9 IRON', yards:'110–141 yds', cue:'Gap in the bag territory. Smooth 9 iron at 75% effort — taking pace off lands around 120–125 yds. Middle of green.' },
+    note:'124 yards sits right in your gap between PW (110) and 9 iron (141). Easy 9 iron at 75% is the play. Don\'t force the PW long.',
+    target:'Bogey target — controlled 9 iron to green, two putts'
+  },
+  {
+    num:11, par:4, yards:310,
+    feature:'Fairway shaping required to find the best angle to the green.',
+    teeShot:{ club:'DRIVER', yards:220, cue:'310 yards — good drive leaves 90 yards in. Fairway is the priority. SW approach.' },
+    approach:{ club:'SW', yards:'~90 yds', cue:'Smooth SW from 90 yards to middle of green.' },
+    note:'Drive to 220, easy SW approach. The note says fairway shaping matters — pick the wider side of the fairway on the tee.',
+    target:'Par target — driver, SW to green, two putts'
+  },
+  {
+    num:12, par:3, yards:155,
+    feature:'Mid-length par 3 demands a solid strike.',
+    teeShot:{ club:'7 IRON', yards:156, cue:'7 iron all day — bang on distance. Solid committed swing. Middle of the green.' },
+    note:'Almost identical to hole 4 at 156 yards. Same club, same plan. Your 7 iron data says this is perfectly in range.',
+    target:'Bogey target — 7 iron to green, two putts'
+  },
+  {
+    num:13, par:4, yards:320,
+    feature:'Well-positioned drive to open up a clear approach.',
+    teeShot:{ club:'DRIVER', yards:220, cue:'320 yards — drive to 100 yards out. Position over power. Find the fairway.' },
+    approach:{ club:'PW', yards:'~100 yds', cue:'Full PW from 100 yards. Middle of green.' },
+    note:'Same as hole 3. Drive to 100 yards, full PW approach. Don\'t try to be heroic — this is a bogey hole at minimum.',
+    target:'Bogey target — driver, PW to green, two putts'
+  },
+  {
+    num:14, par:4, yards:289,
+    feature:'Birdie opportunity if you avoid fairway bunkers.',
+    teeShot:{ club:'4 HYBRID', yards:181, cue:'Avoid fairway bunkers — take hybrid instead of driver. 108 yards left in after a good hybrid.' },
+    approach:{ club:'PW', yards:'~108 yds', cue:'Full PW from 108 yards — right on your number. Middle or front of green.' },
+    note:'This is a genuine par or birdie hole. Hybrid off the tee avoids bunkers and leaves a full PW approach. Commit to both shots.',
+    target:'Par target — hybrid to 108 yds, PW to green, two putts'
+  },
+  {
+    num:15, par:3, yards:171,
+    feature:'Longest par 3 on the course. Long iron or rescue club.',
+    teeShot:{ club:'4 HYBRID', yards:181, cue:'Hybrid is the right club at 171 yards. It carries 181 on a clean strike — take one off. 70% effort.' },
+    note:'Longest par 3 and the only one that requires the hybrid. 70% hybrid — don\'t go at it hard. A hybrid going 165 yards gets you on the front of the green and that\'s a great result.',
+    target:'Bogey target — hybrid to or near green, two putts'
+  },
+  {
+    num:16, par:3, yards:120,
+    sig:true,
+    feature:'SIGNATURE HOLE: Water left, large bunker right. Precision mandatory.',
+    teeShot:{ club:'PW', yards:'~110–120 yds', cue:'AIM RIGHT OF CENTRE ONLY. Water is left. If anything — bunker right is far better than water left. Smooth PW, right half of green.' },
+    note:'The most important hole on the course for course management. Water left = penalty shot and a walk of shame. Aim right, accept a bunker if it comes. Never go for the flag if it\'s left side.',
+    target:'Bogey target — right side of green only, two putts. Double bogey is fine here. Water is not.'
+  },
+  {
+    num:17, par:4, yards:311,
+    feature:'Scoring hole before the tough finish. Keep it in the short grass.',
+    teeShot:{ club:'DRIVER', yards:220, cue:'Fairway driver. 91 yards left in after a good drive. Keep it clean.' },
+    approach:{ club:'SW', yards:'~91 yds', cue:'Smooth SW from 91 yards. Short grass only on the tee — no risks.' },
+    note:'Good driving hole before the tough 18th. Drive to 90 yards, easy SW approach. Relaxed — carry the good feeling into 18.',
+    target:'Par target — driver, SW to green, two putts'
+  },
+  {
+    num:18, par:3, yards:145,
+    feature:'Formidable finish. Daunting bunker system guards the front.',
+    teeShot:{ club:'7 IRON', yards:156, cue:'Bunker guards the FRONT — you need to carry it. 7 iron carries 156 and clears the bunkers comfortably. DO NOT under-club here.' },
+    note:'The most important thing on 18 is clearing the front bunker. A 7 iron at 156 yards clears it. A PW at 110 yards doesn\'t. Club up, commit, enjoy the moment.',
+    target:'Bogey target — clear the front bunker, green or near green, two putts. Finish strong.'
+  }
+];
+
+var openHole = null;
+
+function getParColor(par) {
+  return par === 3 ? '#1A3F7A' : '#1A5C35';
+}
+
+function buildHoles() {
+  var container = document.getElementById('holes');
+  var html = '';
+
+  // Front 9 header
+  html += '<div class="nine-header"><div class="nine-title">Front Nine</div><div class="nine-total">Holes 1–9 · Par 33 · 2,106 yards</div></div>';
+
+  holes.forEach(function(h, idx) {
+    var col = getParColor(h.par);
+    var isSig = h.sig;
+
+    html += '<div class="hole-card" id="hole'+h.num+'">';
+    html += '<div class="hole-header" onclick="tog('+h.num+')">';
+
+    // Number block
+    html += '<div class="hole-num-block" style="background:'+col+';">';
+    html += '<div class="hole-num">'+h.num+'</div>';
+    html += '<div class="hole-par-badge">PAR '+h.par+'</div>';
+    html += '</div>';
+
+    // Info
+    html += '<div class="hole-info">';
+    html += '<div class="hole-top-row">';
+    html += '<div class="hole-yards">'+h.yards+'</div>';
+    html += '<div class="hole-yards-label">YDS</div>';
+    if (isSig) {
+      html += '<span class="signature-badge" style="background:rgba(204,43,43,0.1);color:#CC2B2B;">★ Signature</span>';
+    }
+    html += '</div>';
+    html += '<div class="hole-target" style="color:'+col+'">'+h.teeShot.club+'</div>';
+    html += '<div class="hole-feature">'+h.feature+'</div>';
+    html += '</div>';
+
+    // Right
+    html += '<div class="hole-right"><div class="chevron">▾</div></div>';
+    html += '</div>'; // hole-header
+
+    // Shot plan
+    html += '<div class="shot-plan">';
+    html += '<div class="shot-plan-inner" style="color:'+col+';">';
+
+    // Tee shot
+    html += '<div class="shot">';
+    html += '<div class="shot-num" style="background:'+col+';color:#fff;">1</div>';
+    html += '<div class="shot-content">';
+    html += '<div class="shot-club">'+h.teeShot.club+' <span style="color:var(--ink-light);font-size:10px;font-weight:400;">('+h.teeShot.yards+')</span></div>';
+    html += '<div class="shot-detail">'+h.teeShot.cue+'</div>';
+    html += '</div></div>';
+
+    // Approach if par 4
+    if (h.approach) {
+      html += '<div class="shot">';
+      html += '<div class="shot-num" style="background:'+col+';color:#fff;">2</div>';
+      html += '<div class="shot-content">';
+      html += '<div class="shot-club">'+h.approach.club+' <span style="color:var(--ink-light);font-size:10px;font-weight:400;">('+h.approach.yards+')</span></div>';
+      html += '<div class="shot-detail">'+h.approach.cue+'</div>';
+      html += '</div></div>';
+
+      // Putt
+      html += '<div class="shot">';
+      html += '<div class="shot-num" style="background:var(--rule-dark);color:var(--ink-light);">3</div>';
+      html += '<div class="shot-content">';
+      html += '<div class="shot-club">PUTT</div>';
+      html += '<div class="shot-detail">Lag first from distance. Two putts is the target. Head still until you hear it drop.</div>';
+      html += '</div></div>';
+    } else {
+      // Putt for par 3
+      html += '<div class="shot">';
+      html += '<div class="shot-num" style="background:var(--rule-dark);color:var(--ink-light);">2</div>';
+      html += '<div class="shot-content">';
+      html += '<div class="shot-club">PUTT</div>';
+      html += '<div class="shot-detail">Lag first from distance. Two putts is the target. Head still until you hear it drop.</div>';
+      html += '</div></div>';
+    }
+
+    // Note
+    if (h.note) {
+      html += '<div style="margin-top:8px;padding:8px 10px;background:var(--bg);border-radius:4px;font-size:11px;color:var(--ink-mid);line-height:1.55;">'+h.note+'</div>';
+    }
+
+    // Target
+    html += '<div class="bogey-target">🎯 '+h.target+'</div>';
+
+    html += '</div>'; // shot-plan-inner
+    html += '</div>'; // shot-plan
+    html += '</div>'; // hole-card
+
+    // Back 9 header between 9 and 10
+    if (h.num === 9) {
+      html += '<div class="nine-header"><div class="nine-title">Back Nine</div><div class="nine-total">Holes 10–18 · Par 31 · 2,187 yards</div></div>';
+    }
+  });
+
+  container.innerHTML = html;
+}
+
+function buildScorecard() {
+  var sc = document.getElementById('scorecard');
+  var html = '';
+  html += '<div class="sc-row header"><div class="sc-cell">HOLE</div><div class="sc-cell">PAR</div><div class="sc-cell">YDS</div><div class="sc-cell">YOUR SCORE</div></div>';
+  holes.forEach(function(h) {
+    var col = getParColor(h.par);
+    html += '<div class="sc-row">';
+    html += '<div class="sc-cell"><span class="sc-hole" style="color:'+col+'">'+h.num+'</span></div>';
+    html += '<div class="sc-cell"><span class="sc-par" style="color:'+col+'">'+h.par+'</span></div>';
+    html += '<div class="sc-cell"><span class="sc-yards">'+h.yards+'</span></div>';
+    html += '<div class="sc-cell" style="color:var(--ink-light);font-size:11px;letter-spacing:0.04em;">___</div>';
+    html += '</div>';
+  });
+  sc.innerHTML = html;
+}
+
+function tog(num) {
+  var card = document.getElementById('hole'+num);
+  if (openHole === num) {
+    card.classList.remove('open');
+    openHole = null;
+  } else {
+    if (openHole !== null) {
+      var prev = document.getElementById('hole'+openHole);
+      if (prev) prev.classList.remove('open');
+    }
+    card.classList.add('open');
+    openHole = num;
+    setTimeout(function(){ card.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 60);
+  }
+}
+
+buildHoles();
+buildScorecard();
+
+// Open hole 1 by default
+document.getElementById('hole1').classList.add('open');
+openHole = 1;
+</script>
+</body>
+</html>
